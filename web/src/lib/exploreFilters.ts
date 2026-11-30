@@ -78,3 +78,9 @@ export function hasActiveFilter(filters: SpotsParams): boolean {
 export function filtersKey(filters: SpotsParams): string {
   return spotsQuery(filters);
 }
+
+/** "필터" 창 안에서 고르는 항목(지역 · 분류 · 실내/실외) 가운데 걸려 있는 개수. "필터" 버튼의 숫자 배지에 씁니다.
+ *  (검색어와 테마는 창 밖에서 바로 보이므로 세지 않습니다) */
+export function dialogFilterCount(state: Pick<ExploreState, "area" | "category" | "indoorText">): number {
+  return [state.area, state.category, state.indoorText].filter((value) => value !== "").length;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryOptions, exploreHref, hasActiveFilter, parseExploreQuery } from "./exploreFilters";
+import { categoryOptions, dialogFilterCount, exploreHref, hasActiveFilter, parseExploreQuery } from "./exploreFilters";
 
 const parse = (query: string) => parseExploreQuery(new URLSearchParams(query));
 
@@ -85,5 +85,16 @@ describe("exploreHref (바뀐 값으로 다음 주소 만들기)", () => {
   });
   it("indoor 는 글자 그대로 유지한다", () => {
     expect(exploreHref("/explore", parse("indoor=false"), { q: "a" })).toBe("/explore?q=a&indoor=false");
+  });
+});
+
+describe("dialogFilterCount (필터 버튼의 숫자)", () => {
+  it("필터 창의 항목(지역 · 분류 · 실내/실외)만 센다", () => {
+    expect(dialogFilterCount(parse(""))).toBe(0);
+    expect(dialogFilterCount(parse("area=서귀포시"))).toBe(1);
+    expect(dialogFilterCount(parse("area=서귀포시&category=약국&indoor=false"))).toBe(3);
+  });
+  it("검색어 · 테마 · 보는 방식은 세지 않는다", () => {
+    expect(dialogFilterCount(parse("q=폭포&theme=바다&view=map"))).toBe(0);
   });
 });

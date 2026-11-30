@@ -17,6 +17,15 @@ const pin = L.divIcon({
   popupAnchor: [0, -26],
 });
 
+// 탐색 화면에서 마우스를 올린 카드의 핀. 더 크고 진한 색으로 다른 핀 위에 올라옵니다.
+const activePin = L.divIcon({
+  className: "",
+  html: '<div class="jeju-pin jeju-pin-active" style="width:34px;height:34px"></div>',
+  iconSize: [34, 34],
+  iconAnchor: [17, 34],
+  popupAnchor: [0, -34],
+});
+
 // 핀이 여러 개면 전부 보이도록 지도 범위를 맞춥니다.
 function FitBounds({ spots }: { spots: MapSpot[] }) {
   const map = useMap();
@@ -36,9 +45,11 @@ type Props = {
   className?: string;
   /** false 면 핀의 말풍선에 "자세히" 링크를 넣지 않습니다(양조장처럼 상세 화면이 없는 곳). */
   detailLinks?: boolean;
+  /** 강조할 핀의 관광지 번호(탐색 화면에서 마우스를 올린 카드). 없으면 모두 같은 핀입니다. */
+  activeId?: number | null;
 };
 
-export default function SpotMap({ spots: all, className = "", detailLinks = true }: Props) {
+export default function SpotMap({ spots: all, className = "", detailLinks = true, activeId = null }: Props) {
   // 위치가 없는 곳은 지도에 그릴 수 없으니 뺍니다(Leaflet 은 null 좌표에서 오류를 냅니다).
   const spots = useMemo(() => withLocation(all), [all]);
   const first = spots[0];
@@ -53,7 +64,13 @@ export default function SpotMap({ spots: all, className = "", detailLinks = true
       />
       <FitBounds spots={spots} />
       {spots.map((spot) => (
-        <Marker key={spot.id} position={[spot.lat, spot.lng]} icon={pin} title={spot.title}>
+        <Marker
+          key={spot.id}
+          position={[spot.lat, spot.lng]}
+          icon={spot.id === activeId ? activePin : pin}
+          zIndexOffset={spot.id === activeId ? 1000 : 0}
+          title={spot.title}
+        >
           <Popup>
             <strong>{spot.title}</strong>
             {detailLinks && (

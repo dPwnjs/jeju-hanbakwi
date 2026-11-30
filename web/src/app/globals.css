@@ -60,3 +60,8 @@ body {
   transform: rotate(-45deg);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
 }
+
+/* 탐색 화면에서 마우스를 올린 카드의 핀: 글자색(현무암 차콜)으로 바꿔 눈에 띄게 */
+.jeju-pin-active {
+  background: var(--color-ink);
+}

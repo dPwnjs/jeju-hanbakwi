@@ -16,3 +16,20 @@ export function resolveApiUrl(defined: string | undefined, pageHost: string | nu
   if (pageHost === EMULATOR_HOST) return url.replace("//localhost", `//${EMULATOR_HOST}`);
   return url;
 }
+
+/** 배포한 웹이 서버를 "자기 주소"로 부를 때 쓰는 길. 예: https://내-웹/api-proxy/spots → 서버의 /spots */
+export const API_PROXY_PATH = "/api-proxy";
+
+/**
+ * next.config.ts 의 rewrites(전달 규칙)를 만듭니다. target 은 실제 서버 주소(환경변수 API_PROXY_TARGET).
+ *
+ * 왜 필요한가: 서버는 허용한 화면 주소(ALLOWED_ORIGINS)에서 온 브라우저 요청만 받습니다(CORS).
+ * 내가 배포한 웹 주소가 그 목록에 없으면 막히는데, 웹이 자기 주소의 /api-proxy 로 부르고
+ * Vercel 이 서버에 대신 전달하면 브라우저 입장에서는 같은 주소라 막히지 않습니다.
+ * target 이 비어 있으면(로컬 개발 등) 규칙을 만들지 않습니다.
+ */
+export function proxyRewrites(target: string | undefined): { source: string; destination: string }[] {
+  const base = (target ?? "").trim().replace(/\/$/, "");
+  if (!base) return [];
+  return [{ source: `${API_PROXY_PATH}/:path*`, destination: `${base}/:path*` }];
+}

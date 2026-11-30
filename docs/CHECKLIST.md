@@ -507,3 +507,15 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 자동 검사 | ✅ lint 0 · tsc 0 · vitest 157건(새 13건 — 주소 ↔ 목록, 구글 지도 링크, KML 좌표 순서 · 특수 글자 · 위치 없는 곳 빼기, 네 말의 문구 항목 수) · 빌드 |
 | 화면 | ✅ 로컬 웹(배포 서버에 붙임) 1280px: "폭포" 검색 8곳 → 셋 담기(주소 `?ids=6,7,41`), 繁體中文 전환, 구글 지도 링크 셋 모두 좌표, 운전기사 화면 · Esc 로 닫힘, KML 을 페이지 안에서 가로채 읽음 — XML 오류 없음 · 3곳 · 경도,위도 순서. 375px: 일본어 링크를 새로 열어도 같은 카드 3장, 가로 넘침 0, 빼기 → 주소 `?ids=6,41` |
 | ⏳ 확인 못 한 것 | 구글 마이맵에 실제로 가져오기(구글 로그인 필요), 링크 복사 단추(브라우저 권한), 실제 폰. 번체 · 간체 · 일본어 문구 원어민 검수. 앱(Flutter)에는 넣지 않음 |
+
+## 내 Vercel 에 웹 배포 — 프록시로 서버에 붙이기 (2026-11-30)
+
+포크(`dPwnjs/jeju-hanbakwi`)를 내 Vercel 웹 프로젝트에 연결해 보니, 배포한 웹이 데이터를 못 불러왔습니다. 웹 환경변수가 비어 `localhost:8000` 을 부르고 있었고, 값을 넣어도 수업 서버의 `ALLOWED_ORIGINS` 에 내 주소가 없어 CORS 로 막히기 때문입니다(`curl -H "Origin: …"` 으로 확인 — 허용된 것은 `jeju-hanbakwi-web.vercel.app` 뿐). 서버를 바꾸지 않고 웹이 `/api-proxy` 로 부르면 Vercel 이 서버에 전달하게 했습니다. 방법: [deploy.md](deploy.md) "프록시로 붙이기".
+
+| 무엇 | 내용 |
+|---|---|
+| 코드 | `next.config.ts` 의 `rewrites` ← `lib/apiUrl.ts` 의 `proxyRewrites`(`API_PROXY_TARGET` 이 있을 때만). `.env.local.example` 에 이름만 추가 |
+| 자동 검사 | ✅ lint 0 · tsc 0 · vitest 160건(새 3건) · 빌드 |
+| 로컬 실측 | ✅ 프록시 값으로 빌드 → `next start -p 3100`: `/api-proxy/status` 200(spots 447), 한글 검색 쿼리 전달, 브라우저에서 탐색 447곳 · 카드 20장(요청이 `localhost:3100/api-proxy/...`), 장소 카드 2장 |
+| Vercel | ✅ 웹 프로젝트에 `NEXT_PUBLIC_API_URL=/api-proxy` · `API_PROXY_TARGET` (Production · Preview, Config) |
+| ⏳ | 구글 로그인 — Vercel 에 Supabase 값이 없어 "로그인 설정이 아직 없어요"(이번에 넣지 않음). 운영(main) 주소는 이 코드가 main 에 합쳐진 뒤 다시 배포해야 붙음 |

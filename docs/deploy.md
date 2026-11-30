@@ -95,6 +95,19 @@ python -m tools.sync_spots --sample
 3. **Deploy** 를 누릅니다. 프로젝트를 만든 뒤 Supabase 같은 연동을 권하는 칸이 먼저 나오면, 연동은 하지 않고 그 아래의 **Deploy** 를 누릅니다. 끝나면 주소(`https://<프로젝트 이름>.vercel.app`)를 적어 둡니다.
 4. 서버 프로젝트(①)의 `ALLOWED_ORIGINS` 에 이 주소를 넣고, 서버를 **다시 배포**합니다. 주소 끝에 `/` 를 붙이지 않습니다. 로컬에서도 계속 쓰려면 쉼표로 이어 `https://<웹 주소>,http://localhost:3000` 처럼 적습니다.
 
+### 서버의 ALLOWED_ORIGINS 를 바꿀 수 없을 때 — 프록시로 붙이기
+
+수업용 서버처럼 **남이 올린 서버**를 쓰면 4번(내 웹 주소를 `ALLOWED_ORIGINS` 에 넣기)을 할 수 없어, 배포한 웹에서 "서버에 연결할 수 없어요"가 납니다(브라우저가 CORS 로 막음). 이때는 웹이 **자기 주소의 `/api-proxy`** 로 부르고, Vercel 이 서버에 대신 전달하게 합니다. 웹 프로젝트(②)의 환경변수를 이렇게 넣습니다(Production · Preview 둘 다).
+
+| 이름 | 값 | 종류 |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `/api-proxy` | Config |
+| `API_PROXY_TARGET` | 서버 주소(예: `https://jeju-hanbakwi-api.vercel.app`) | Config |
+
+- 전달 규칙은 `web/next.config.ts` 의 `rewrites` · `web/src/lib/apiUrl.ts` 의 `proxyRewrites` 입니다. `API_PROXY_TARGET` 이 비면 규칙이 없으므로 로컬 개발에는 영향이 없습니다.
+- 브랜치 미리보기 주소(`…-git-<브랜치>-….vercel.app`)도 같은 방식으로 붙습니다. 미리보기마다 서버에 주소를 더하지 않아도 됩니다.
+- 사진은 서버 주소에서 바로 받습니다(그림은 CORS 에 막히지 않음).
+
 ### 환경변수를 바꾼 뒤 — Redeploy
 
 환경변수는 저장만으로는 반영되지 않습니다. **Deployments** 에서 맨 위 배포의 `⋯` → **Redeploy** → 확인 창의 **Redeploy** 를 눌러야 새 값으로 다시 만들어집니다. `NEXT_PUBLIC_` 값은 빌드할 때 화면 코드에 들어가므로 웹도 마찬가지입니다.
@@ -203,7 +216,7 @@ python -m tools.check_live --api https://<서버 주소>
 | Vercel 빌드가 "No framework detected" 또는 엉뚱한 것을 빌드 | Root Directory 를 안 정함 | 프로젝트 Settings → General → Root Directory |
 | 서버 주소를 열면 Vercel 로그인 화면이 나옴 | 배포 하나만 가리키는 긴 주소를 씀 | `https://<프로젝트 이름>.vercel.app` 을 씀 |
 | 키를 넣었는데 `/status` 의 `ai` 가 계속 `rule` | 변수 이름이 틀림(예: 맨 앞 글자가 빠진 `EMINI_API_KEY`), 또는 넣고 다시 배포하지 않음 | Vercel 편집 창에서는 Key(이름)를 고칠 수 없습니다. **Add Environment Variable** 로 바른 이름을 새로 만들고 틀린 줄은 `⋯` → Remove, 그다음 Redeploy |
-| 웹에서 "서버에 연결할 수 없어요" | `NEXT_PUBLIC_API_URL` 이 비었거나, 서버의 `ALLOWED_ORIGINS` 에 웹 주소가 없음 | 값을 넣고 **다시 배포** |
+| 웹에서 "서버에 연결할 수 없어요" | `NEXT_PUBLIC_API_URL` 이 비었거나, 서버의 `ALLOWED_ORIGINS` 에 웹 주소가 없음 | 값을 넣고 **다시 배포** (서버를 못 바꾸면 위 "프록시로 붙이기") |
 | `/health` 는 되는데 `/status` · `/spots` 가 500 | 서버 프로젝트에 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` 가 없음(웹 프로젝트에 넣었거나, 넣고 다시 배포하지 않음) | 서버 프로젝트에 넣고 Redeploy. Vercel 의 Logs 에 "SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 를 넣어 주세요" 가 보임 |
 | `sync_spots` 가 "Invalid API key" | 비밀 키 칸에 주소나 공개 키를 넣음 | `sb_secret_` 로 시작하는 값으로 |
 | `/status` 의 `database` 가 `error` | Supabase 주소·비밀 키가 틀렸거나 SQL 을 실행하지 않음 | 1단계 다시 |

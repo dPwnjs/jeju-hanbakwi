@@ -14,6 +14,7 @@ import { LearningNotice, TopicHeader } from "@/components/TopicHeader";
 import { btnOutline, card, chip } from "@/components/ui";
 import { getGlobalGuide } from "@/lib/api";
 import { buildQuery } from "@/lib/format";
+import { cardsHref, parseLang } from "@/lib/placeCards";
 import { quizResult } from "@/lib/topics";
 import type { GlobalGuide, GuidePick, MenuCard } from "@/lib/types";
 import { useAsync } from "@/hooks/useAsync";
@@ -55,6 +56,17 @@ export default function GlobalPage() {
           </button>
         ))}
       </div>
+      {/* 막히는 곳 ① "이름을 못 찾음"을 받은 도구. 지금 고른 말을 그대로 넘깁니다. */}
+      <Link
+        href={cardsHref("/topics/global/cards", [], parseLang(lang))}
+        className={`${card} flex items-center justify-between gap-3 p-4 hover:border-secondary`}
+      >
+        <span className="space-y-0.5">
+          <span className="block font-bold">장소 카드 만들기 · Place cards</span>
+          <span className="block text-sm text-muted">우리말 이름 카드 · 구글 지도 열기 · 구글 마이맵(KML) 내려받기</span>
+        </span>
+        <MapPin size={20} aria-hidden="true" className="shrink-0 text-secondary" />
+      </Link>
       {guide.loading && <Loading text="Loading..." />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {/* key: 말을 바꾸면 퀴즈에서 고른 답도 처음으로 돌립니다 */}

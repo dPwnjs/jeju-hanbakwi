@@ -2,36 +2,15 @@
 
 // 탐색 화면의 테마 줄. 숙소 예약 앱의 "아이콘 + 이름" 카테고리 줄처럼, 고른 테마에만 아래 밑줄을 긋습니다.
 // 테마가 많아 한 줄로 옆으로 넘깁니다. 마우스로는 옆으로 넘기기 어려우니, 넓은 화면에서는 양 끝에 화살표 버튼을 둡니다.
-import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { useScrollEdges } from "@/hooks/useScrollEdges";
 import { themeIcon } from "./themeIcons";
 
 type Props = { themes: string[]; selected: string; onSelect: (theme: string) => void };
 
-type Edges = { left: boolean; right: boolean };
-
-// 왼쪽·오른쪽으로 더 넘길 것이 남았는지. (4px 여유: 소수점 픽셀 때문에 끝에서도 1px 남는 경우가 있음)
-function readEdges(el: HTMLElement): Edges {
-  return { left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 };
-}
-
 export function ThemeBar({ themes, selected, onSelect }: Props) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState<Edges>({ left: false, right: false });
-
-  // 창 크기가 바뀌면 다시 잽니다. ResizeObserver 는 처음 붙일 때도 한 번 불러 주므로 첫 값도 여기서 정해집니다.
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => setEdges(readEdges(el)));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const slide = (direction: 1 | -1) => {
-    const el = scroller.current;
-    el?.scrollBy({ left: direction * el.clientWidth * 0.6, behavior: "smooth" });
-  };
+  // 넘길 것이 남았는지 재는 일은 가로줄 카드와 같아서 훅으로 나눴습니다.
+  const { ref: scroller, edges, slide } = useScrollEdges<HTMLDivElement>(0.6);
 
   const items = [{ label: "전체", value: "", Icon: LayoutGrid }, ...themes.map((t) => ({ label: t, value: t, Icon: themeIcon(t) }))];
 
@@ -40,7 +19,6 @@ export function ThemeBar({ themes, selected, onSelect }: Props) {
       {edges.left && <Arrow side="left" onClick={() => slide(-1)} />}
       <div
         ref={scroller}
-        onScroll={(event) => setEdges(readEdges(event.currentTarget))}
         role="group"
         aria-label="테마"
         className="flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

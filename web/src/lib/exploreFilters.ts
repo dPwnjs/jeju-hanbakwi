@@ -84,3 +84,9 @@ export function filtersKey(filters: SpotsParams): string {
 export function dialogFilterCount(state: Pick<ExploreState, "area" | "category" | "indoorText">): number {
   return [state.area, state.category, state.indoorText].filter((value) => value !== "").length;
 }
+
+/** 검색 전 첫 화면(가로줄 둘러보기)을 보일지. 검색어 · 테마 · 필터가 하나도 없고 목록 보기일 때만 그렇습니다.
+ *  무엇이든 고르면 카드 + 지도 결과 화면으로 바뀌고, "필터 지우기"를 누르면 다시 첫 화면으로 돌아옵니다. */
+export function isBrowseHome(state: Pick<ExploreState, "filters" | "view">): boolean {
+  return state.view === "" && !hasActiveFilter(state.filters);
+}
